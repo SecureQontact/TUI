@@ -23,6 +23,7 @@ The application provides role-based access for Students, Professors and Administ
 - Submit a contact permission request.
 - Initiate a protected call when an active permission is available.
 - Display a call timer during the simulated call.
+- End the simulated call by pressing Q.
 
 ### Professor
 - View incoming permission requests.
@@ -114,11 +115,11 @@ pytest --cov=qontact_tui --cov-report=term-missing
 
 ## Test Results
 
-The current automated test results are:
+Latest verified automated test results:
 
 - **38 tests passed**
 - **0 tests failed**
-- **93.23% total code coverage**
+- **91.04% total code coverage**
 
 The project uses GitHub Actions to automatically execute the test suite and enforce a minimum coverage threshold of 90%.
 
@@ -132,6 +133,14 @@ The GitHub Actions workflow is located at:
 
 It automatically runs when changes are pushed to, or pull requests target, the `feature/tui-integration` branch.
 
-## Notes
+The workflow installs the required dependencies, executes the automated tests and checks that total code coverage is at least 90%.
+
+## Limitations
 
 The protected call functionality is simulated by the backend. The TUI displays the call status and a timer; it does not implement real audio communication.
+
+The administrator interface currently provides permission revocation but does not include a dedicated permission listing.
+
+## Contributors
+
+Developed as part of the Secure Software Design project.
