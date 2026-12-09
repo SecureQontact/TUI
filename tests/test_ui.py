@@ -225,23 +225,37 @@ class TestTUI(unittest.TestCase):
         self.tui.display({"id": 1})
         mock_print.assert_called_once()
 
-    @patch("builtins.input", return_value="")
-    @patch("builtins.print")
+        @patch("builtins.print")
+    @patch("qontact_tui.ui.sys.stdin")
+    @patch("qontact_tui.ui.tty.setcbreak")
+    @patch("qontact_tui.ui.termios.tcsetattr")
+    @patch("qontact_tui.ui.termios.tcgetattr", return_value=[])
     @patch("qontact_tui.ui.threading.Thread")
     @patch("qontact_tui.ui.time.sleep")
     def test_call_timer(
-        self, mock_sleep, mock_thread, mock_print, mock_input
+        self,
+        mock_sleep,
+        mock_thread,
+        mock_tcgetattr,
+        mock_tcsetattr,
+        mock_setcbreak,
+        mock_stdin,
+        mock_print
     ):
+        mock_stdin.fileno.return_value = 0
+        mock_stdin.read.return_value = "q"
+
         mock_sleep.side_effect = (
-            lambda seconds: mock_thread.call_args.kwargs["target"]()
+            lambda seconds:
+            mock_thread.call_args.kwargs["target"]()
         )
 
         self.tui.call_timer()
 
-        mock_input.assert_called_once()
-        mock_sleep.assert_called_once_with(1)
+        mock_stdin.read.assert_called_once_with(1)
+        mock_setcbreak.assert_called_once_with(0)
+        mock_tcsetattr.assert_called_once()
         mock_print.assert_any_call("\nChiamata terminata.")
-
-
+        
 if __name__ == "__main__":
     unittest.main()
