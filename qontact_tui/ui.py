@@ -2,6 +2,14 @@ import json
 import time
 import threading
 
+import os
+import sys
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import tty
+    import termios
 
 class TUI:
     def __init__(self, api):
@@ -16,14 +24,44 @@ class TUI:
     def call_timer(self):
         print("\n===== CHIAMATA PROTETTA =====")
         print("Chiamata in corso...")
-        print("Premi INVIO per riagganciare.")
+        print("Premi Q per riagganciare.")
 
         start_time = time.monotonic()
         stop_event = threading.Event()
 
         def wait_for_hangup():
-            input()
-            stop_event.set()
+            if os.name == "nt":
+                # Lettura immediata del tasto su Windows
+                while True:
+                    key = msvcrt.getch().decode(
+                        errors="ignore"
+                    ).lower()
+
+                    if key == "q":
+                        stop_event.set()
+                        break
+
+            else:
+                # Lettura immediata del tasto su Linux/macOS
+                fd = sys.stdin.fileno()
+                old_settings = termios.tcgetattr(fd)
+
+                try:
+                    tty.setcbreak(fd)
+
+                    while True:
+                        key = sys.stdin.read(1).lower()
+
+                        if key == "q":
+                            stop_event.set()
+                            break
+
+                finally:
+                    termios.tcsetattr(
+                        fd,
+                        termios.TCSADRAIN,
+                        old_settings
+                    )
 
         input_thread = threading.Thread(
             target=wait_for_hangup,
@@ -41,9 +79,11 @@ class TUI:
                 end="",
                 flush=True
             )
+
             time.sleep(1)
 
         print("\nChiamata terminata.")
+    
 
     def start(self):
         while True:
