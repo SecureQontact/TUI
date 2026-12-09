@@ -226,19 +226,26 @@ class TestTUI(unittest.TestCase):
         mock_print.assert_called_once()
 
     def test_call_timer(self):
-        with patch("builtins.input", return_value=""):
-            with patch("qontact_tui.ui.threading.Thread") as mock_thread:
-                with patch("qontact_tui.ui.time.sleep", return_value=None):
+        fake_stdin = Mock()
+        fake_stdin.fileno.return_value = 0
+        fake_stdin.read.return_value = "q"
 
-                    def simulate_hangup():
-                        target = mock_thread.call_args.kwargs["target"]
-                        target()
+        with patch("qontact_tui.ui.sys.stdin", fake_stdin):
+            with patch("qontact_tui.ui.termios.tcgetattr", return_value=[]):
+                with patch("qontact_tui.ui.termios.tcsetattr"):
+                    with patch("qontact_tui.ui.tty.setcbreak"):
+                        with patch("qontact_tui.ui.threading.Thread") as mock_thread:
+                            with patch("qontact_tui.ui.time.sleep"):
 
-                    mock_thread.return_value.start.side_effect = simulate_hangup
+                                def simulate_hangup():
+                                    target = mock_thread.call_args.kwargs["target"]
+                                    target()
 
-                    self.tui.call_timer()
+                                mock_thread.return_value.start.side_effect = simulate_hangup
 
-                    mock_thread.return_value.start.assert_called_once()
+                                self.tui.call_timer()
+
+                                mock_thread.return_value.start.assert_called_once()
         
 if __name__ == "__main__":
     unittest.main()
