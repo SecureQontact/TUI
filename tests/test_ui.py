@@ -225,7 +225,7 @@ class TestTUI(unittest.TestCase):
         self.tui.display({"id": 1})
         mock_print.assert_called_once()
 
-        @patch("builtins.print")
+    @patch("builtins.print")
     @patch("qontact_tui.ui.sys.stdin")
     @patch("qontact_tui.ui.tty.setcbreak")
     @patch("qontact_tui.ui.termios.tcsetattr")
