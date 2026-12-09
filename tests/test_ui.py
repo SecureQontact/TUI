@@ -246,6 +246,32 @@ class TestTUI(unittest.TestCase):
                                 self.tui.call_timer()
 
                                 mock_thread.return_value.start.assert_called_once()
+
+    def test_call_timer_updates_duration(self):
+        fake_stdin = Mock()
+        fake_stdin.fileno.return_value = 0
+        fake_stdin.read.return_value = "q"
+
+        with patch("qontact_tui.ui.sys.stdin", fake_stdin):
+            with patch("qontact_tui.ui.termios.tcgetattr", return_value=[]):
+                with patch("qontact_tui.ui.termios.tcsetattr"):
+                    with patch("qontact_tui.ui.tty.setcbreak"):
+                        with patch("qontact_tui.ui.threading.Thread") as mock_thread:
+                            with patch(
+                                "qontact_tui.ui.time.monotonic",
+                                side_effect=[100.0, 102.0]
+                            ):
+                                with patch(
+                                    "qontact_tui.ui.time.sleep"
+                                ) as mock_sleep:
+                                    mock_sleep.side_effect = (
+                                        lambda seconds:
+                                        mock_thread.call_args.kwargs["target"]()
+                                    )
+
+                                    self.tui.call_timer()
+
+        mock_sleep.assert_called_once_with(1)
         
 if __name__ == "__main__":
     unittest.main()
