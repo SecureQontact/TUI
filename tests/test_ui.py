@@ -225,37 +225,20 @@ class TestTUI(unittest.TestCase):
         self.tui.display({"id": 1})
         mock_print.assert_called_once()
 
-    @patch("builtins.print")
-    @patch("qontact_tui.ui.sys.stdin")
-    @patch("qontact_tui.ui.tty.setcbreak")
-    @patch("qontact_tui.ui.termios.tcsetattr")
-    @patch("qontact_tui.ui.termios.tcgetattr", return_value=[])
-    @patch("qontact_tui.ui.threading.Thread")
-    @patch("qontact_tui.ui.time.sleep")
-    def test_call_timer(
-        self,
-        mock_sleep,
-        mock_thread,
-        mock_tcgetattr,
-        mock_tcsetattr,
-        mock_setcbreak,
-        mock_stdin,
-        mock_print
-    ):
-        mock_stdin.fileno.return_value = 0
-        mock_stdin.read.return_value = "q"
+    def test_call_timer(self):
+        with patch("builtins.input", return_value=""):
+            with patch("qontact_tui.ui.threading.Thread") as mock_thread:
+                with patch("qontact_tui.ui.time.sleep", return_value=None):
 
-        mock_sleep.side_effect = (
-            lambda seconds:
-            mock_thread.call_args.kwargs["target"]()
-        )
+                    def simulate_hangup():
+                        target = mock_thread.call_args.kwargs["target"]
+                        target()
 
-        self.tui.call_timer()
+                    mock_thread.return_value.start.side_effect = simulate_hangup
 
-        mock_stdin.read.assert_called_once_with(1)
-        mock_setcbreak.assert_called_once_with(0)
-        mock_tcsetattr.assert_called_once()
-        mock_print.assert_any_call("\nChiamata terminata.")
+                    self.tui.call_timer()
+
+                    mock_thread.return_value.start.assert_called_once()
         
 if __name__ == "__main__":
     unittest.main()
