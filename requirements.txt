@@ -1,0 +1,8 @@
+# Runtime
+requests==2.34.2
+valid8==5.1.2
+typeguard==4.7.0
+
+# Tests
+pytest==9.2.0
+coverage==7.13.0
