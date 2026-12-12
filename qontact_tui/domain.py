@@ -1,0 +1,46 @@
+"""Domain validation functions for Qontact TUI."""
+
+import re
+
+
+def validate_motivation(motivation: str) -> bool:
+    """Check that motivation contains 20–500 characters."""
+    return 20 <= len(motivation.strip()) <= 500
+
+
+def validate_rejection_reason(reason: str) -> bool:
+    """Check that rejection reason contains 10–500 characters."""
+    return 10 <= len(reason.strip()) <= 500
+
+
+def validate_hours(hours: int) -> bool:
+    """Check that permission duration is between 1 and 168 hours."""
+    return isinstance(hours, int) and not isinstance(hours, bool) and 1 <= hours <= 168
+
+
+def validate_registration(
+    username: str,
+    email: str,
+    password1: str,
+    password2: str,
+    first_name: str,
+    last_name: str
+) -> bool:
+    """Validate student registration data."""
+
+    if not all(
+        isinstance(value, str) and value.strip()
+        for value in (username, email, password1, password2, first_name, last_name)
+    ):
+        return False
+
+    if password1 != password2:
+        return False
+
+    if not email.lower().endswith("@studenti.unical.it"):
+        return False
+
+    if not re.fullmatch(r"[A-Za-z0-9_]+", username):
+        return False
+
+    return True
