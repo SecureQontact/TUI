@@ -117,14 +117,43 @@ class TestApp(unittest.TestCase):
         mock_print.assert_any_call("This account cannot use the TUI.")
         self.assertIsNone(self.app._App__key)
 
-    @patch("builtins.print")
-    def test_logout(self, mock_print):
+   @patch("builtins.print")
+   @patch("qontact_tui.app.api.logout", return_value={"detail": "success"})
+   def test_logout(self, mock_logout, mock_print):
         self.app._App__key = "abc123"
 
         self.app._App__logout()
 
+        mock_logout.assert_called_once_with("abc123")
         self.assertIsNone(self.app._App__key)
         mock_print.assert_called_once_with("Logged out.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.logout", side_effect=api.ApiUnavailable)
+    def test_logout_server_unavailable(self, mock_logout, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__logout()
+
+        mock_logout.assert_called_once_with("abc123")
+        self.assertIsNone(self.app._App__key)
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.logout", return_value=None)
+    def test_logout_failed(self, mock_logout, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__logout()
+
+        mock_logout.assert_called_once_with("abc123")
+        self.assertIsNone(self.app._App__key)
+        mock_print.assert_called_once_with(
+            "Logout failed. Please, try again."
+        )
 
     @patch("builtins.print")
     @patch("qontact_tui.app.api.professor_list", return_value=None)
