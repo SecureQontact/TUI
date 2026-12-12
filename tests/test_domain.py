@@ -12,6 +12,7 @@ from qontact_tui.domain import (
     Motivation,
     Hours,
     EntityId,
+    Password,
     PersonName,
     Role,
     Username,
