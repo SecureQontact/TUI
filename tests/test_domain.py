@@ -12,6 +12,7 @@ from qontact_tui.domain import (
     Motivation,
     Hours,
     EntityId,
+    PersonName,
     validate_motivation,
     validate_rejection_reason,
     validate_hours,
