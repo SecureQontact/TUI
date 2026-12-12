@@ -86,3 +86,29 @@ def validate_registration(
         return False
 
     return True
+
+
+@dataclass(frozen=True)
+class PersonName:
+    value: str
+
+    def __post_init__(self) -> None:
+        if self.value is None:
+            raise ValueError("Person name is required.")
+
+        if not isinstance(self.value, str):
+            raise TypeError("Person name must be a string.")
+
+        cleaned = self.value.strip()
+
+        if len(cleaned) > 20:
+            raise ValueError("Person name must not exceed 20 characters.")
+
+        if re.fullmatch(r"[A-Za-z]+( [A-Za-z]+)*", cleaned) is None:
+            raise ValueError("Invalid person name.")
+
+        object.__setattr__(self, "value", cleaned)
+
+    def __str__(self) -> str:
+        return self.value
+        
