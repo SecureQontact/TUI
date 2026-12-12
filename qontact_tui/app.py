@@ -1,0 +1,101 @@
+import getpass
+
+
+from qontact_tui import api
+from qontact_tui.menu import Menu, Description, Entry
+
+
+class App:
+    def __init__(self) -> None:
+
+        #token from login
+        self.__key = None
+
+        self.__menu = (Menu.Builder(Description('Qontact'))
+                       .with_entry(Entry.create('1', 'Login', on_selected=lambda: self.__login()))
+                       .with_entry(Entry.create('0', 'Exit', on_selected=lambda: print('Bye!'), is_exit=True))
+                       .build())
+
+    def __login(self) -> None:
+
+       #make login and get token
+        username = input('Username : ').strip()
+        password = getpass.getpass('Password: ')
+        print('Connecting to the server...')
+        try:  # new: server down / timeout is a different error from wrong credentials
+            token = api.login(username, password)
+        except api.ApiUnavailable:  # new
+            print('Server not reachable. Please, try again later.')  # new
+            return  # new
+        if token is None:
+            print('Login failed. Please, try again.')
+            return
+        self.__key = token
+
+        #get usr by using token
+        user = api.current_user(self.__key)
+        if user is None:
+            print('Login failed. Please, try again.')
+            self.__key = None
+            return
+        print(f"Welcome {user['first_name']} {user['last_name']} ({user['role']})")
+
+        #get specific menu
+        if user['role'] == 'Student':
+            self.__student_menu().run()
+        elif user['role'] == 'Professor':
+            self.__professor_menu().run()
+        else:
+            print('This account cannot use the TUI.')
+        self.__logout()
+
+
+
+
+    def run(self) -> None:
+        self.__menu.run()
+
+    def __student_menu(self) -> Menu:
+        return (Menu.Builder(Description('Student'))
+                .with_entry(Entry.create('1', 'List of professors', on_selected=lambda: self.__professor_list()))
+                .with_entry(Entry.create('2', 'New request', on_selected=lambda: print('TODO: new request')))
+                .with_entry(Entry.create('3', 'My requests', on_selected=lambda: print('TODO: my requests')))
+                .with_entry(Entry.create('4', 'Start call', on_selected=lambda: print('TODO: start call')))
+                .with_entry(Entry.create('0', 'Logout', is_exit=True))
+                .build())
+
+    def __professor_menu(self) -> Menu:
+        return (Menu.Builder(Description('Professor'))
+                .with_entry(
+            Entry.create('1', 'Received requests', on_selected=lambda: print('TODO: received requests')))
+                .with_entry(Entry.create('2', 'Approve', on_selected=lambda: print('TODO: approve')))
+                .with_entry(Entry.create('3', 'Reject', on_selected=lambda: print('TODO: reject')))
+                .with_entry(Entry.create('4', 'Revoke', on_selected=lambda: print('TODO: revoke')))
+                .with_entry(Entry.create('0', 'Logout', is_exit=True))
+                .build())
+
+
+    def __logout(self) -> None:
+        self.__key = None
+        print('Logged out.')
+
+
+    def __professor_list(self) -> None:
+        try:
+            professors = api.professor_list(self.__key)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+        if professors is None:
+            print('Unable to load the professors. Please, try again.')
+            return
+        if not professors:
+            print('No professors found.')
+            return
+        fmt = '%4s  %-20s %-20s %-20s'
+        print('-' * 70)
+        print(fmt % ('ID', 'USERNAME', 'FIRST NAME', 'LAST NAME'))
+        print('-' * 70)
+        for p in professors:
+            print(fmt % (p['id'], p['username'], p['first_name'], p['last_name']))
+        print('-' * 70)
