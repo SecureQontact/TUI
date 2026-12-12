@@ -146,5 +146,25 @@ class TestDomain(unittest.TestCase):
                 with self.assertRaises((ValueError, TypeError)):
                     PersonName(name)
 
+    def test_valid_role(self):
+        self.assertEqual(Role("Student").value, "Student")
+        self.assertEqual(Role("Professor").value, "Professor")
+        self.assertEqual(Role("Admin").value, "Admin")
+        self.assertIsNone(Role(None).value)
+
+    def test_invalid_role(self):
+        invalid_roles = (
+            "student",
+            "PROFESSOR",
+            "Guest",
+            "",
+            123,
+        )
+
+        for role in invalid_roles:
+            with self.subTest(role=role):
+                with self.assertRaises(ValueError):
+                    Role(role)
+
 if __name__ == "__main__":
     unittest.main()
