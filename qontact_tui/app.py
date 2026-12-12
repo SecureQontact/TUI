@@ -2,6 +2,7 @@ import getpass
 
 
 from qontact_tui import api
+from qontact_tui.domain import validate_registration
 from qontact_tui.menu import Menu, Description, Entry
 
 
@@ -13,9 +14,38 @@ class App:
 
         self.__menu = (Menu.Builder(Description('Qontact'))
                        .with_entry(Entry.create('1', 'Login', on_selected=lambda: self.__login()))
+                       .with_entry(Entry.create('2', 'Register', on_selected=lambda: self.__register()))
                        .with_entry(Entry.create('0', 'Exit', on_selected=lambda: print('Bye!'), is_exit=True))
                        .build())
 
+    def __register(self) -> None:
+        username = input('Username: ').strip()
+        email = input('University email: ').strip()
+        password1 = getpass.getpass('Password: ')
+        password2 = getpass.getpass('Confirm password: ')
+        first_name = input('First name: ').strip()
+        last_name = input('Last name: ').strip()
+
+        if not validate_registration(
+            username, email, password1, password2, first_name, last_name
+        ):
+            print('Invalid registration data. Please, try again.')
+            return
+
+        try:
+            result = api.register(
+                username, email, password1, password2, first_name, last_name
+            )
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if result is None:
+            print('Registration failed. Please, try again.')
+            return
+
+        print('Registration successful.')
+                
     def __login(self) -> None:
 
        #make login and get token
@@ -76,10 +106,22 @@ class App:
 
 
     def __logout(self) -> None:
+        try:
+            result = api.logout(self.__key)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            self.__key = None
+            return
+    
         self.__key = None
+    
+        if result is None:
+            print('Logout failed. Please, try again.')
+            return
+    
         print('Logged out.')
-
-
+    
+    
     def __professor_list(self) -> None:
         try:
             professors = api.professor_list(self.__key)
@@ -99,4 +141,3 @@ class App:
         for p in professors:
             print(fmt % (p['id'], p['username'], p['first_name'], p['last_name']))
         print('-' * 70)
-
