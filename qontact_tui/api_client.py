@@ -98,3 +98,12 @@ class ApiClient:
             f"/api/v1/calls/{permission_id}/initiate/"
         )
       
+    def logout(self):
+        try:
+            return self._request(
+                "POST",
+                "/api/v1/auth/logout/"
+            )
+        finally:
+            self.token = None
+            self.session.headers.pop("Authorization", None)
