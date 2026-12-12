@@ -120,4 +120,28 @@ class Role:
     def __post_init__(self) -> None:
         if self.value not in (None, "Student", "Professor", "Admin"):
             raise ValueError("Invalid role.")
-            
+
+
+@dataclass(frozen=True)
+class Username:
+    value: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.value, str):
+            raise TypeError("Username must be a string.")
+
+        cleaned = self.value.strip()
+
+        if not cleaned:
+            raise ValueError("Username is required.")
+
+        if len(cleaned) > 150:
+            raise ValueError("Username must not exceed 150 characters.")
+
+        if re.fullmatch(r"[\w.@+-]+", cleaned) is None:
+            raise ValueError("Invalid username.")
+
+        object.__setattr__(self, "value", cleaned)
+
+    def __str__(self) -> str:
+        return self.value
