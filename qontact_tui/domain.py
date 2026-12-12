@@ -145,3 +145,15 @@ class Username:
 
     def __str__(self) -> str:
         return self.value
+
+@dataclass(frozen=True)
+class Password:
+    value: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.value, str):
+            raise TypeError("Password must be a string.")
+
+        if not self.value:
+            raise ValueError("Password is required.")
+            
