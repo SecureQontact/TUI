@@ -13,6 +13,7 @@ from qontact_tui.domain import (
     Hours,
     EntityId,
     PersonName,
+    Role,
     validate_motivation,
     validate_rejection_reason,
     validate_hours,
