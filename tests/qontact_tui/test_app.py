@@ -1,0 +1,184 @@
+import unittest
+from unittest.mock import patch, Mock
+
+from qontact_tui.app import App
+from qontact_tui import api
+
+
+class TestApp(unittest.TestCase):
+
+    def setUp(self):
+        self.app = App()
+
+    @patch("qontact_tui.app.Menu.run")
+    def test_run(self, mock_run):
+        self.app.run()
+        mock_run.assert_called_once()
+
+    @patch("builtins.input", return_value="silvia")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.login", return_value=None)
+    def test_login_failed(self, mock_login, mock_print, mock_password, mock_input):
+        self.app._App__login()
+
+        mock_login.assert_called_once_with("silvia", "Password123!")
+        mock_print.assert_any_call("Login failed. Please, try again.")
+
+    @patch("builtins.input", return_value="silvia")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.login", side_effect=api.ApiUnavailable)
+    def test_login_server_unavailable(self, mock_login, mock_print, mock_password, mock_input):
+        self.app._App__login()
+
+        mock_print.assert_any_call(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.input", return_value="silvia")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.current_user", return_value=None)
+    @patch("qontact_tui.app.api.login", return_value="abc123")
+    def test_login_current_user_failed(
+        self, mock_login, mock_current_user, mock_print, mock_password, mock_input
+    ):
+        self.app._App__login()
+
+        mock_current_user.assert_called_once_with("abc123")
+        mock_print.assert_any_call("Login failed. Please, try again.")
+        self.assertIsNone(self.app._App__key)
+
+    @patch("qontact_tui.app.Menu.run")
+    @patch("builtins.input", return_value="silvia")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.current_user",
+        return_value={
+            "first_name": "Silvia",
+            "last_name": "Test",
+            "role": "Student",
+        },
+    )
+    @patch("qontact_tui.app.api.login", return_value="abc123")
+    def test_student_login(
+        self, mock_login, mock_current_user, mock_print,
+        mock_password, mock_input, mock_menu_run
+    ):
+        self.app._App__login()
+
+        mock_login.assert_called_once_with("silvia", "Password123!")
+        mock_current_user.assert_called_once_with("abc123")
+        mock_print.assert_any_call("Welcome Silvia Test (Student)")
+        self.assertIsNone(self.app._App__key)
+
+    @patch("qontact_tui.app.Menu.run")
+    @patch("builtins.input", return_value="silvia")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.current_user",
+        return_value={
+            "first_name": "Silvia",
+            "last_name": "Test",
+            "role": "Professor",
+        },
+    )
+    @patch("qontact_tui.app.api.login", return_value="abc123")
+    def test_professor_login(
+        self, mock_login, mock_current_user, mock_print,
+        mock_password, mock_input, mock_menu_run
+    ):
+        self.app._App__login()
+
+        mock_print.assert_any_call("Welcome Silvia Test (Professor)")
+        self.assertIsNone(self.app._App__key)
+
+    @patch("builtins.input", return_value="silvia")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.current_user",
+        return_value={
+            "first_name": "Silvia",
+            "last_name": "Test",
+            "role": "Admin",
+        },
+    )
+    @patch("qontact_tui.app.api.login", return_value="abc123")
+    def test_unsupported_role(
+        self, mock_login, mock_current_user, mock_print,
+        mock_password, mock_input
+    ):
+        self.app._App__login()
+
+        mock_print.assert_any_call("This account cannot use the TUI.")
+        self.assertIsNone(self.app._App__key)
+
+    @patch("builtins.print")
+    def test_logout(self, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__logout()
+
+        self.assertIsNone(self.app._App__key)
+        mock_print.assert_called_once_with("Logged out.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.professor_list", return_value=None)
+    def test_professor_list_failed(self, mock_list, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__professor_list()
+
+        mock_print.assert_any_call(
+            "Unable to load the professors. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.professor_list", return_value=[])
+    def test_professor_list_empty(self, mock_list, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__professor_list()
+
+        mock_print.assert_any_call("No professors found.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.professor_list", side_effect=api.ApiUnavailable)
+    def test_professor_list_server_unavailable(self, mock_list, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__professor_list()
+
+        mock_print.assert_any_call(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.professor_list",
+        return_value=[
+            {
+                "id": 1,
+                "username": "prof1",
+                "first_name": "Mario",
+                "last_name": "Rossi",
+            }
+        ],
+    )
+    def test_professor_list_success(self, mock_list, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__professor_list()
+
+        mock_list.assert_called_once_with("abc123")
+        mock_print.assert_any_call(
+            "  ID  USERNAME             FIRST NAME           LAST NAME"
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
