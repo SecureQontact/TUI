@@ -310,6 +310,52 @@ class TestApp(unittest.TestCase):
 
         self.assertIsNone(self.app._App__key)
         mock_print.assert_called_with("Server not reachable. Please, try again later.")
-        
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.approve_request", return_value={"id":7, "state":"APPROVED"})
+    @patch("builtins.input", side_effect=["7", "24"])
+    def test_approve_success(
+            self, mock_input, mock_approve, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve()
+
+        mock_approve.assert_called_once_with("abc123", 7, 24)
+        mock_print.assert_called_once_with("Request approved.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.approve_request")
+    @patch("builtins.input", side_effect=["7", "169"])
+    def test_approve_invalid_hours(self, mock_input, mock_approve, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve()
+
+        mock_approve.assert_not_called()
+        mock_print.assert_called_once_with("Invalid ID or hours (1 to 168).")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.approve_request", return_value=None)
+    @patch("builtins.input", side_effect=["7", "24"])
+    def test_approve_refused(self, mock_input, mock_approve, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve()
+
+        mock_print.assert_called_once_with(
+            "Request not approved. Please, check the ID and the state of the request."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.approve_request", side_effect=api.ApiUnavailable)
+    @patch("builtins.input", side_effect=["7", "24"])
+    def test_approve_server_down(self, mock_input, mock_approve, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve()
+
+        mock_print.assert_called_once_with("Server not reachable. Please, try again later.")
+
 if __name__ == "__main__":
     unittest.main()

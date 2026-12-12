@@ -2,7 +2,7 @@ import getpass
 
 
 from qontact_tui import api
-from qontact_tui.domain import validate_registration
+from qontact_tui.domain import EntityId, Hours, validate_registration
 from qontact_tui.menu import Menu, Description, Entry
 
 
@@ -102,7 +102,7 @@ class App:
         return (Menu.Builder(Description('Professor'))
                 .with_entry(
             Entry.create('1', 'Received requests', on_selected=lambda: print('TODO: received requests')))
-                .with_entry(Entry.create('2', 'Approve', on_selected=lambda: print('TODO: approve')))
+                .with_entry(Entry.create('2', 'Approve', on_selected=lambda: self.__approve()))
                 .with_entry(Entry.create('3', 'Reject', on_selected=lambda: print('TODO: reject')))
                 .with_entry(Entry.create('4', 'Revoke', on_selected=lambda: print('TODO: revoke')))
                 .with_entry(Entry.create('0', 'Logout', is_exit=True))
@@ -145,3 +145,23 @@ class App:
         for p in professors:
             print(fmt % (p['id'], p['username'], p['first_name'], p['last_name']))
         print('-' * 70)
+
+    def __approve(self) -> None:
+        try:
+            request_id = EntityId(int(input('Request ID: ').strip()))
+            hours = Hours(int(input('Hours (1-168): ').strip()))
+        except ValueError:
+            print("Invalid ID or hours (1 to 168).")
+            return
+
+        try:
+            result = api.approve_request(self.__key, request_id.value, hours.value)
+        except api.ApiUnavailable:
+            print("Server not reachable. Please, try again later.")
+            return
+
+        if result is None:
+            print('Request not approved. Please, check the ID and the state of the request.')
+            return
+
+        print("Request approved.")
