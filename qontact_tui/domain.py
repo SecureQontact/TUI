@@ -112,3 +112,12 @@ class PersonName:
     def __str__(self) -> str:
         return self.value
         
+
+@dataclass(frozen=True)
+class Role:
+    value: str | None
+
+    def __post_init__(self) -> None:
+        if self.value not in (None, "Student", "Professor", "Admin"):
+            raise ValueError("Invalid role.")
+            
