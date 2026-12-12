@@ -8,6 +8,17 @@ from qontact_tui.domain import (
 )
 
 
+from qontact_tui.domain import (
+    Motivation,
+    Hours,
+    EntityId,
+    validate_motivation,
+    validate_rejection_reason,
+    validate_hours,
+    validate_registration,
+)
+
+
 class TestDomain(unittest.TestCase):
 
     def test_valid_motivation(self):
@@ -76,6 +87,39 @@ class TestDomain(unittest.TestCase):
             "Test"
         ))
 
+
+    def test_valid_motivation_primitive(self):
+        motivation = Motivation("This is a valid motivation.")
+        self.assertEqual(motivation.value, "This is a valid motivation.")
+
+    def test_invalid_motivation_primitive(self):
+        with self.assertRaises(ValueError):
+            Motivation("Too short")
+
+        with self.assertRaises(ValueError):
+            Motivation("a" * 501)
+
+        with self.assertRaises(ValueError):
+            Motivation(123)
+
+    def test_valid_hours_primitive(self):
+        self.assertEqual(Hours(1).value, 1)
+        self.assertEqual(Hours(24).value, 24)
+        self.assertEqual(Hours(168).value, 168)
+
+    def test_invalid_hours_primitive(self):
+        for value in (0, 169, -1, True, "24"):
+            with self.assertRaises(ValueError):
+                Hours(value)
+
+    def test_valid_entity_id_primitive(self):
+        self.assertEqual(EntityId(1).value, 1)
+        self.assertEqual(EntityId(100).value, 100)
+
+    def test_invalid_entity_id_primitive(self):
+        for value in (0, -1, True, "10"):
+            with self.assertRaises(ValueError):
+                EntityId(value)
 
 if __name__ == "__main__":
     unittest.main()
