@@ -18,6 +18,7 @@ class App:
                        .with_entry(Entry.create('0', 'Exit', on_selected=lambda: print('Bye!'), is_exit=True))
                        .build())
 
+
     def __register(self) -> None:
         username = input('Username: ').strip()
         email = input('University email: ').strip()
@@ -45,6 +46,7 @@ class App:
             return
 
         print('Registration successful.')
+
                 
     def __login(self) -> None:
 
@@ -62,8 +64,12 @@ class App:
             return
         self.__key = token
 
-        #get usr by using token
-        user = api.current_user(self.__key)
+        try: #get usr by using token
+            user = api.current_user(self.__key)
+        except api.ApiUnavailable: 
+            print('Server not reachable. Please, try again later.')
+            self.__key = None
+            return
         if user is None:
             print('Login failed. Please, try again.')
             self.__key = None
@@ -78,8 +84,6 @@ class App:
         else:
             print('This account cannot use the TUI.')
         self.__logout()
-
-
 
 
     def run(self) -> None:

@@ -102,6 +102,7 @@ class TestApi(unittest.TestCase):
         mock.return_value = expected
 
         self.assertEqual(current_user("abc123"), expected)
+        mock.assert_called_once_with("GET", "/auth/user/", key="abc123")
 
     @patch("qontact_tui.api._request")
     def test_logout(self, mock):

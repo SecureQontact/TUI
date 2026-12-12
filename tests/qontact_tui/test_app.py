@@ -297,6 +297,19 @@ class TestApp(unittest.TestCase):
         mock_print.assert_called_once_with(
             "Registration failed. Please, try again."
         )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.current_user", side_effect=api.ApiUnavailable)
+    @patch("qontact_tui.app.api.login", return_value="abc123")
+    @patch("qontact_tui.app.getpass.getpass", return_value="Password123!")
+    @patch("builtins.input", return_value="silvia")
+    def test_login_server_down_after_token(
+        self, mock_input, mock_password, mock_login, mock_user, mock_print
+    ):
+        self.app._App__login()
+
+        self.assertIsNone(self.app._App__key)
+        mock_print.assert_called_with("Server not reachable. Please, try again later.")
         
 if __name__ == "__main__":
     unittest.main()

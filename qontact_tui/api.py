@@ -65,7 +65,7 @@ def login(username: str, password: str) -> Optional[str]:
 def current_user(key: str) -> Optional[dict]:
     return _request(
         "GET",
-        "/users/me/",
+        "/auth/user/",
         key=key
     )
 

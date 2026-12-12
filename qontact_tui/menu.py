@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass, field, InitVar
 from typing import Callable, List, Dict, Any
-from valid8 import validate
+from valid8 import validate, ValidationError
 
 from qontact_tui.validation.dataclasses import validate_dataclass
 
@@ -101,7 +101,7 @@ class Menu:
             line=input('? ')
             key=Key(line)
             entry=self.__key2entry[key]
-        except:
+        except (ValidationError, KeyError):
             print("Invalid Selection Pls Try Again")
             return
         entry.on_selected()
