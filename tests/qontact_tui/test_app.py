@@ -117,7 +117,7 @@ class TestApp(unittest.TestCase):
         mock_print.assert_any_call("This account cannot use the TUI.")
         self.assertIsNone(self.app._App__key)
 
-       @patch("builtins.print")
+    @patch("builtins.print")
     @patch("qontact_tui.app.api.logout", return_value={"detail": "success"})
     def test_logout(self, mock_logout, mock_print):
         self.app._App__key = "abc123"
