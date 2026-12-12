@@ -193,5 +193,25 @@ class TestDomain(unittest.TestCase):
         with self.assertRaises(TypeError):
             Username(123)
 
+    def test_valid_password(self):
+        password = Password("Password123!")
+        self.assertEqual(password.value, "Password123!")
+
+    def test_password_preserves_spaces(self):
+        password = Password("  Password123!  ")
+        self.assertEqual(password.value, "  Password123!  ")
+
+    def test_invalid_password(self):
+        invalid_passwords = (
+            "",
+            None,
+            123,
+        )
+
+        for password in invalid_passwords:
+            with self.subTest(password=password):
+                with self.assertRaises((ValueError, TypeError)):
+                    Password(password)
+
 if __name__ == "__main__":
     unittest.main()
