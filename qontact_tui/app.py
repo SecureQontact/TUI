@@ -76,10 +76,22 @@ class App:
 
 
     def __logout(self) -> None:
+        try:
+            result = api.logout(self.__key)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            self.__key = None
+            return
+    
         self.__key = None
+    
+        if result is None:
+            print('Logout failed. Please, try again.')
+            return
+    
         print('Logged out.')
-
-
+    
+    
     def __professor_list(self) -> None:
         try:
             professors = api.professor_list(self.__key)
