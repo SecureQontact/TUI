@@ -221,7 +221,6 @@ class TestApp(unittest.TestCase):
                "Silvia",
                "Test"
            ])
-    
     def test_register_success(
         self, mock_input, mock_password, mock_register, mock_print
     ):
@@ -269,7 +268,6 @@ class TestApp(unittest.TestCase):
                "Silvia",
                "Test"
            ])
-    
     def test_register_server_unavailable(
         self, mock_input, mock_password, mock_register, mock_print
     ):
@@ -280,5 +278,25 @@ class TestApp(unittest.TestCase):
             "Server not reachable. Please, try again later."
         )
 
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.register", return_value=None)
+    @patch("qontact_tui.app.getpass.getpass",
+           side_effect=["Password123!", "Password123!"])
+    @patch("builtins.input", side_effect=[
+        "silvia",
+        "silvia@studenti.unical.it",
+        "Silvia",
+        "Test"
+    ])
+    def test_register_failed(
+        self, mock_input, mock_password, mock_register, mock_print
+    ):
+        self.app._App__register()
+
+        mock_register.assert_called_once()
+        mock_print.assert_called_once_with(
+            "Registration failed. Please, try again."
+        )
+        
 if __name__ == "__main__":
     unittest.main()
