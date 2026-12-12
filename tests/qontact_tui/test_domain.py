@@ -1,4 +1,3 @@
-```python
 import unittest
 
 from qontact_tui.domain import (
@@ -208,4 +207,3 @@ class TestDomain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-```
