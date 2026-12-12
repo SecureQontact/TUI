@@ -14,6 +14,7 @@ from qontact_tui.domain import (
     EntityId,
     PersonName,
     Role,
+    Username,
     validate_motivation,
     validate_rejection_reason,
     validate_hours,
@@ -166,6 +167,30 @@ class TestDomain(unittest.TestCase):
             with self.subTest(role=role):
                 with self.assertRaises(ValueError):
                     Role(role)
+
+    def test_valid_username(self):
+        self.assertEqual(Username("silvia").value, "silvia")
+        self.assertEqual(Username(" silvia ").value, "silvia")
+        self.assertEqual(Username("silvia_123.@+-").value, "silvia_123.@+-")
+        self.assertEqual(Username("a" * 150).value, "a" * 150)
+
+    def test_invalid_username(self):
+        invalid_usernames = (
+            "",
+            "   ",
+            "a" * 151,
+            "user name",
+            "user/name",
+        )
+
+        for username in invalid_usernames:
+            with self.subTest(username=username):
+                with self.assertRaises(ValueError):
+                    Username(username)
+
+    def test_username_wrong_type(self):
+        with self.assertRaises(TypeError):
+            Username(123)
 
 if __name__ == "__main__":
     unittest.main()
