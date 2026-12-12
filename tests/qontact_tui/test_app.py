@@ -237,5 +237,26 @@ class TestApp(unittest.TestCase):
         )
         mock_print.assert_called_once_with("Registration successful.")
 
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.register")
+    @patch("qontact_tui.app.getpass.getpass",
+           side_effect=["Password123!", "Password123!"])
+    @patch("builtins.input",
+           side_effect=[
+               "silvia!",
+               "silvia@studenti.unical.it",
+               "Silvia",
+               "Test"
+           ])
+    def test_register_invalid_data(
+        self, mock_input, mock_password, mock_register, mock_print
+    ):
+        self.app._App__register()
+
+        mock_register.assert_not_called()
+        mock_print.assert_called_once_with(
+            "Invalid registration data. Please, try again."
+        )
+
 if __name__ == "__main__":
     unittest.main()
