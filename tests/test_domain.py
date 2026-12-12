@@ -121,5 +121,29 @@ class TestDomain(unittest.TestCase):
             with self.assertRaises(ValueError):
                 EntityId(value)
 
+    def test_valid_person_name(self):
+        self.assertEqual(PersonName("Silvia").value, "Silvia")
+        self.assertEqual(PersonName("Maria Rossi").value, "Maria Rossi")
+        self.assertEqual(PersonName("  Silvia  ").value, "Silvia")
+        self.assertEqual(PersonName("A" * 20).value, "A" * 20)
+
+    def test_invalid_person_name(self):
+        invalid_names = (
+            None,
+            123,
+            "",
+            "A" * 21,
+            "Silvia123",
+            "Silvia-Rossi",
+            "Silvia_Rossi",
+            "Silvia Rossi!",
+            "Silvia  Rossi",
+        )
+
+        for name in invalid_names:
+            with self.subTest(name=name):
+                with self.assertRaises((ValueError, TypeError)):
+                    PersonName(name)
+
 if __name__ == "__main__":
     unittest.main()
