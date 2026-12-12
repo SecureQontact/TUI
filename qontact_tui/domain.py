@@ -2,6 +2,48 @@
 
 import re
 
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Motivation:
+    value: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.value, str):
+            raise ValueError("Invalid motivation.")
+
+        if not 20 <= len(self.value.strip()) <= 500:
+            raise ValueError("Invalid motivation.")
+
+        object.__setattr__(self, "value", self.value.strip())
+
+
+@dataclass(frozen=True)
+class Hours:
+    value: int
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.value, int)
+            or isinstance(self.value, bool)
+            or not 1 <= self.value <= 168
+        ):
+            raise ValueError("Invalid hours.")
+
+
+@dataclass(frozen=True)
+class EntityId:
+    value: int
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.value, int)
+            or isinstance(self.value, bool)
+            or self.value <= 0
+        ):
+            raise ValueError("Invalid entity ID.")
+
 
 def validate_motivation(motivation: str) -> bool:
     """Check that motivation contains 20–500 characters."""
