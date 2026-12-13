@@ -233,7 +233,7 @@ class TestApi(unittest.TestCase):
 
         self.assertIsNone(professor_list("abc123"))
 
-        @patch("qontact_tui.api._request")
+    @patch("qontact_tui.api._request")
     def test_create_request(self, mock):
         expected = {"id": 1}
         mock.return_value = expected
