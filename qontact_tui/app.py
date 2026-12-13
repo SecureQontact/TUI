@@ -138,9 +138,14 @@ class App:
             print('You have no requests.')
             return
 
-        print('Your requests:')
-        for request in requests_list:
-            print(request)
+        fmt = '%4s  %-20s %9s  %-9s  %s'
+        print('-' * 70)
+        print(fmt % ('ID', 'STUDENT', 'PROFESSOR', 'STATE', 'EXPIRES'))
+        print('-' * 70)
+        for r in requests_list:
+            expires = r['expires_at'][:16].replace('T', ' ') if r['expires_at'] else '-'
+            print(fmt % (r['id'], r['student']['username'], r['professor'], r['state'], expires))
+        print('-' * 70)
 
     def __start_call(self) -> None:
         try:

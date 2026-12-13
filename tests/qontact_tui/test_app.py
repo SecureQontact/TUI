@@ -529,7 +529,13 @@ class TestApp(unittest.TestCase):
     @patch("builtins.print")
     @patch(
         "qontact_tui.app.api.my_requests",
-        return_value=[{"id": 1, "motivation": "Study"}]
+        return_value=[{
+            "id": 1,
+            "student": {"id": 2, "username": "luca", "first_name": "Luca", "last_name": "Bianchi"},
+            "professor": 3,
+            "state": "APPROVED",
+            "expires_at": "2026-12-14T16:12:24.226867Z",
+        }],
     )
     def test_my_requests_success(self, mock_requests, mock_print):
         self.app._App__key = "abc123"
@@ -537,10 +543,26 @@ class TestApp(unittest.TestCase):
         self.app._App__my_requests()
 
         mock_requests.assert_called_once_with("abc123")
-        mock_print.assert_any_call("Your requests:")
-        mock_print.assert_any_call(
-            {"id": 1, "motivation": "Study"}
-        )
+        mock_print.assert_any_call("  ID  STUDENT              PROFESSOR  STATE      EXPIRES")
+        mock_print.assert_any_call("   1  luca                         3  APPROVED   2026-12-14 16:12")
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.my_requests",
+        return_value=[{
+            "id": 5,
+            "student": {"id": 2, "username": "luca", "first_name": "Luca", "last_name": "Bianchi"},
+            "professor": 3,
+            "state": "PENDING",
+            "expires_at": None,
+        }],
+    )
+    def test_my_requests_pending_has_no_expiry(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__my_requests()
+
+        mock_print.assert_any_call("   5  luca                         3  PENDING    -")
 
     @patch("builtins.print")
     @patch("qontact_tui.app.api.my_requests", return_value=[])
