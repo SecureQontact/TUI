@@ -485,5 +485,63 @@ class TestApp(unittest.TestCase):
             "Unable to start the call. Please, try again."
         )
 
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.received_requests",
+        return_value=[{"id": 1, "motivation": "Study"}]
+    )
+    def test_received_requests_success(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__received_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_any_call("Received requests:")
+        mock_print.assert_any_call(
+            {"id": 1, "motivation": "Study"}
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.received_requests", return_value=[])
+    def test_received_requests_empty(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__received_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_called_once_with("You have no received requests.")
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.received_requests",
+        side_effect=api.ApiUnavailable
+    )
+    def test_received_requests_server_unavailable(
+        self, mock_requests, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__received_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.received_requests",
+        return_value=None
+    )
+    def test_received_requests_failed(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__received_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_called_once_with(
+            "Unable to load received requests. Please, try again."
+        )
+
 if __name__ == "__main__":
     unittest.main()
