@@ -35,7 +35,13 @@ class TestApi(unittest.TestCase):
         result = _request("GET", "/test/")
 
         self.assertEqual(result, {"key": "abc123"})
-        mock_request.assert_called_once()
+        mock_request.assert_called_once_with(
+            method="GET",
+            url="http://localhost:8000/api/v1/test/",
+            json=None,
+            headers={},
+            timeout=10
+        )
 
     @patch("qontact_tui.api.requests.request")
     def test_request_with_token(self, mock_request):
@@ -43,8 +49,13 @@ class TestApi(unittest.TestCase):
 
         _request("GET", "/test/", key="abc123")
 
-        headers = mock_request.call_args.kwargs["headers"]
-        self.assertEqual(headers["Authorization"], "Token abc123")
+        mock_request.assert_called_once_with(
+            method="GET",
+            url="http://localhost:8000/api/v1/test/",
+            json=None,
+            headers={"Authorization": "Token abc123"},
+            timeout=10
+        )
 
     @patch("qontact_tui.api.requests.request")
     def test_request_with_data(self, mock_request):
@@ -52,9 +63,12 @@ class TestApi(unittest.TestCase):
 
         _request("POST", "/test/", data={"name": "Silvia"})
 
-        self.assertEqual(
-            mock_request.call_args.kwargs["json"],
-            {"name": "Silvia"}
+        mock_request.assert_called_once_with(
+            method="POST",
+            url="http://localhost:8000/api/v1/test/",
+            json={"name": "Silvia"},
+            headers={},
+            timeout=10
         )
 
     @patch("qontact_tui.api.requests.request")
@@ -69,7 +83,16 @@ class TestApi(unittest.TestCase):
         self.response.status_code = 400
         mock_request.return_value = self.response
 
-        self.assertIsNone(_request("GET", "/test/"))
+        result = _request("GET", "/test/")
+
+        self.assertIsNone(result)
+        mock_request.assert_called_once_with(
+            method="GET",
+            url="http://localhost:8000/api/v1/test/",
+            json=None,
+            headers={},
+            timeout=10
+        )
 
     @patch("qontact_tui.api.requests.request")
     def test_request_network_error(self, mock_request):
@@ -78,40 +101,94 @@ class TestApi(unittest.TestCase):
         with self.assertRaises(ApiUnavailable):
             _request("GET", "/test/")
 
+        mock_request.assert_called_once_with(
+            method="GET",
+            url="http://localhost:8000/api/v1/test/",
+            json=None,
+            headers={},
+            timeout=10
+        )
+
     @patch("qontact_tui.api._request")
     def test_login_success(self, mock):
         mock.return_value = {"key": "abc123"}
 
-        self.assertEqual(login("silvia", "password"), "abc123")
+        result = login("silvia", "password")
+
+        self.assertEqual(result, "abc123")
+        mock.assert_called_once_with(
+            "POST",
+            "/auth/login/",
+            data={
+                "username": "silvia",
+                "password": "password"
+            }
+        )
 
     @patch("qontact_tui.api._request")
     def test_login_without_result(self, mock):
         mock.return_value = None
 
-        self.assertIsNone(login("silvia", "password"))
+        result = login("silvia", "password")
+
+        self.assertIsNone(result)
+        mock.assert_called_once_with(
+            "POST",
+            "/auth/login/",
+            data={
+                "username": "silvia",
+                "password": "password"
+            }
+        )
 
     @patch("qontact_tui.api._request")
     def test_login_without_key(self, mock):
         mock.return_value = {"detail": "ok"}
 
-        self.assertIsNone(login("silvia", "password"))
+        result = login("silvia", "password")
+
+        self.assertIsNone(result)
+        mock.assert_called_once_with(
+            "POST",
+            "/auth/login/",
+            data={
+                "username": "silvia",
+                "password": "password"
+            }
+        )
 
     @patch("qontact_tui.api._request")
     def test_current_user(self, mock):
         expected = {"username": "silvia", "role": "Student"}
         mock.return_value = expected
 
-        self.assertEqual(current_user("abc123"), expected)
+        result = current_user("abc123")
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "GET",
+            "/users/me/",
+            key="abc123"
+        )
 
     @patch("qontact_tui.api._request")
     def test_logout(self, mock):
-        mock.return_value = {"detail": "success"}
+        expected = {"detail": "success"}
+        mock.return_value = expected
 
-        self.assertEqual(logout("abc123"), {"detail": "success"})
+        result = logout("abc123")
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/auth/logout/",
+            key="abc123"
+        )
 
     @patch("qontact_tui.api._request")
     def test_register(self, mock):
-        mock.return_value = {"key": "abc123"}
+        expected = {"key": "abc123"}
+        mock.return_value = expected
 
         result = register(
             "silvia",
@@ -122,18 +199,33 @@ class TestApi(unittest.TestCase):
             "Test"
         )
 
-        self.assertEqual(result, {"key": "abc123"})
-        self.assertEqual(mock.call_args.args[0], "POST")
-        self.assertEqual(
-            mock.call_args.args[1],
-            "/auth/registration/"
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/auth/registration/",
+            data={
+                "username": "silvia",
+                "email": "silvia@studenti.unical.it",
+                "password1": "Password123!",
+                "password2": "Password123!",
+                "first_name": "Silvia",
+                "last_name": "Test"
+            }
         )
 
     @patch("qontact_tui.api._request")
     def test_professor_list(self, mock):
-        mock.return_value = {"results": [{"id": 1}]}
+        expected = [{"id": 1}]
+        mock.return_value = {"results": expected}
 
-        self.assertEqual(professor_list("abc123"), [{"id": 1}])
+        result = professor_list("abc123")
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "GET",
+            "/professor/",
+            key="abc123"
+        )
 
     @patch("qontact_tui.api._request")
     def test_professor_list_without_result(self, mock):
@@ -141,20 +233,41 @@ class TestApi(unittest.TestCase):
 
         self.assertIsNone(professor_list("abc123"))
 
-    @patch("qontact_tui.api._request")
+        @patch("qontact_tui.api._request")
     def test_create_request(self, mock):
-        mock.return_value = {"id": 1}
+        expected = {"id": 1}
+        mock.return_value = expected
 
-        result = create_request("abc123", 2, "Valid motivation")
+        result = create_request(
+            "abc123",
+            2,
+            "Valid motivation"
+        )
 
-        self.assertEqual(result, {"id": 1})
-        self.assertEqual(mock.call_args.args[0], "POST")
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/requests/",
+            key="abc123",
+            data={
+                "professor": 2,
+                "motivation": "Valid motivation"
+            }
+        )
 
     @patch("qontact_tui.api._request")
     def test_my_requests(self, mock):
-        mock.return_value = {"results": [{"id": 1}]}
+        expected = [{"id": 1}]
+        mock.return_value = {"results": expected}
 
-        self.assertEqual(my_requests("abc123"), [{"id": 1}])
+        result = my_requests("abc123")
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "GET",
+            "/requests/mine/",
+            key="abc123"
+        )
 
     @patch("qontact_tui.api._request")
     def test_my_requests_without_result(self, mock):
@@ -164,40 +277,61 @@ class TestApi(unittest.TestCase):
 
     @patch("qontact_tui.api._request")
     def test_initiate_call(self, mock):
-        mock.return_value = {"status": "call connected"}
+        expected = {"status": "call connected"}
+        mock.return_value = expected
 
-        self.assertEqual(
-            initiate_call("abc123", 8),
-            {"status": "call connected"}
+        result = initiate_call("abc123", 8)
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/calls/8/initiate/",
+            key="abc123"
         )
 
     @patch("qontact_tui.api._request")
     def test_approve_request(self, mock):
-        mock.return_value = {"state": "APPROVED"}
+        expected = {"state": "APPROVED"}
+        mock.return_value = expected
 
-        self.assertEqual(
-            approve_request("abc123", 8, 24),
-            {"state": "APPROVED"}
+        result = approve_request("abc123", 8, 24)
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/requests/8/approve/",
+            key="abc123",
+            data={"hours": 24}
         )
 
     @patch("qontact_tui.api._request")
     def test_reject_request(self, mock):
-        mock.return_value = {"state": "REJECTED"}
+        expected = {"state": "REJECTED"}
+        mock.return_value = expected
 
-        self.assertEqual(
-            reject_request("abc123", 8, "Valid reason"),
-            {"state": "REJECTED"}
+        result = reject_request("abc123", 8, "Valid reason")
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/requests/8/reject/",
+            key="abc123",
+            data={"reason": "Valid reason"}
         )
 
     @patch("qontact_tui.api._request")
     def test_revoke_request(self, mock):
-        mock.return_value = {"state": "REVOKED"}
+        expected = {"state": "REVOKED"}
+        mock.return_value = expected
 
-        self.assertEqual(
-            revoke_request("abc123", 8),
-            {"state": "REVOKED"}
+        result = revoke_request("abc123", 8)
+
+        self.assertEqual(result, expected)
+        mock.assert_called_once_with(
+            "POST",
+            "/requests/8/revoke/",
+            key="abc123"
         )
-
 
 if __name__ == "__main__":
     unittest.main()
