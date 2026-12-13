@@ -222,9 +222,12 @@ class App:
     def __reject_request(self) -> None:
         try:
             request_id = EntityId(int(input('Request ID: ').strip()))
-            reason = validate_rejection_reason(
-                input('Rejection reason: ').strip()
-            )
+            reason = input('Rejection reason: ').strip()
+
+            if not validate_rejection_reason(reason):
+                print('Invalid request ID or rejection reason. Please, try again.')
+                return
+                
         except (ValueError, TypeError):
             print('Invalid request ID or rejection reason. Please, try again.')
             return
