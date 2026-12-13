@@ -141,6 +141,25 @@ class App:
         for request in requests_list:
             print(request)
 
+        def __received_requests(self) -> None:
+        try:
+            requests_list = api.received_requests(self.__key)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if requests_list is None:
+            print('Unable to load received requests. Please, try again.')
+            return
+
+        if not requests_list:
+            print('You have no received requests.')
+            return
+
+        print('Received requests:')
+        for request in requests_list:
+            print(request)
+
     def __start_call(self) -> None:
         try:
             request_id = EntityId(
@@ -177,7 +196,12 @@ class App:
     def __professor_menu(self) -> Menu:
         return (Menu.Builder(Description('Professor'))
                 .with_entry(
-            Entry.create('1', 'Received requests', on_selected=lambda: print('TODO: received requests')))
+                    Entry.create(
+                        '1',
+                        'Received requests',
+                        on_selected=lambda: self.__received_requests()
+                    )
+                )
                 .with_entry(Entry.create('2', 'Approve', on_selected=lambda: print('TODO: approve')))
                 .with_entry(Entry.create('3', 'Reject', on_selected=lambda: print('TODO: reject')))
                 .with_entry(Entry.create('4', 'Revoke', on_selected=lambda: print('TODO: revoke')))
