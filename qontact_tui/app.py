@@ -2,7 +2,12 @@ import getpass
 
 
 from qontact_tui import api
-from qontact_tui.domain import EntityId, Hours, validate_registration
+from qontact_tui.domain import (
+    Hours,
+    validate_registration,
+    EntityId,
+    Motivation,
+)
 from qontact_tui.menu import Menu, Description, Entry
 
 
@@ -89,12 +94,83 @@ class App:
     def run(self) -> None:
         self.__menu.run()
 
+    def __new_request(self) -> None:
+        try:
+            professor_id = EntityId(
+                int(input('Professor ID: ').strip())
+            )
+            motivation = Motivation(
+                input('Motivation: ').strip()
+            )
+        except (ValueError, TypeError):
+            print('Invalid professor ID or motivation. Please, try again.')
+            return
+
+        try:
+            result = api.create_request(
+                self.__key,
+                professor_id.value,
+                motivation.value
+            )
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if result is None:
+            print('Request creation failed. Please, try again.')
+            return
+
+        print('Request created successfully.')
+
+    def __my_requests(self) -> None:
+        try:
+            requests_list = api.my_requests(self.__key)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if requests_list is None:
+            print('Unable to load your requests. Please, try again.')
+            return
+
+        if not requests_list:
+            print('You have no requests.')
+            return
+
+        print('Your requests:')
+        for request in requests_list:
+            print(request)
+
+    def __start_call(self) -> None:
+        try:
+            request_id = EntityId(
+                int(input('Request ID: ').strip())
+            )
+        except (ValueError, TypeError):
+            print('Invalid request ID. Please, try again.')
+            return
+
+        try:
+            result = api.initiate_call(
+                self.__key,
+                request_id.value
+            )
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if result is None:
+            print('Unable to start the call. Please, try again.')
+            return
+
+        print('Call started successfully.')
+
     def __student_menu(self) -> Menu:
         return (Menu.Builder(Description('Student'))
                 .with_entry(Entry.create('1', 'List of professors', on_selected=lambda: self.__professor_list()))
-                .with_entry(Entry.create('2', 'New request', on_selected=lambda: print('TODO: new request')))
-                .with_entry(Entry.create('3', 'My requests', on_selected=lambda: print('TODO: my requests')))
-                .with_entry(Entry.create('4', 'Start call', on_selected=lambda: print('TODO: start call')))
+                .with_entry(Entry.create('2', 'New request', on_selected=lambda: self.__new_request()))
+                .with_entry(Entry.create('3', 'My requests', on_selected=lambda: self.__my_requests()))
+                .with_entry(Entry.create('4', 'Start call', on_selected=lambda: self.__start_call()))
                 .with_entry(Entry.create('0', 'Logout', is_exit=True))
                 .build())
 
