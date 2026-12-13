@@ -28,7 +28,7 @@ class TestApi(unittest.TestCase):
         self.response.content = b'{"key": "abc123"}'
         self.response.json.return_value = {"key": "abc123"}
 
-    @patch("qontact_tui.api.requests.request")
+    @patch("qontact_tui.api.requests.get")
     def test_request_success(self, mock_request):
         mock_request.return_value = self.response
 
@@ -36,49 +36,44 @@ class TestApi(unittest.TestCase):
 
         self.assertEqual(result, {"key": "abc123"})
         mock_request.assert_called_once_with(
-            method="GET",
             url="http://localhost:8000/api/v1/test/",
-            json=None,
             headers={},
             timeout=10
         )
-
-    @patch("qontact_tui.api.requests.request")
+                
+    @patch("qontact_tui.api.requests.get")
     def test_request_with_token(self, mock_request):
         mock_request.return_value = self.response
 
         _request("GET", "/test/", key="abc123")
 
         mock_request.assert_called_once_with(
-            method="GET",
             url="http://localhost:8000/api/v1/test/",
-            json=None,
             headers={"Authorization": "Token abc123"},
             timeout=10
         )
 
-    @patch("qontact_tui.api.requests.request")
+    @patch("qontact_tui.api.requests.post")
     def test_request_with_data(self, mock_request):
         mock_request.return_value = self.response
 
         _request("POST", "/test/", data={"name": "Silvia"})
 
         mock_request.assert_called_once_with(
-            method="POST",
             url="http://localhost:8000/api/v1/test/",
             json={"name": "Silvia"},
             headers={},
             timeout=10
         )
 
-    @patch("qontact_tui.api.requests.request")
+    @patch("qontact_tui.api.requests.get")
     def test_request_empty_response(self, mock_request):
         self.response.content = b""
         mock_request.return_value = self.response
 
         self.assertEqual(_request("GET", "/test/"), {})
 
-    @patch("qontact_tui.api.requests.request")
+    @patch("qontact_tui.api.requests.get")
     def test_request_http_error(self, mock_request):
         self.response.status_code = 400
         mock_request.return_value = self.response
@@ -87,14 +82,12 @@ class TestApi(unittest.TestCase):
 
         self.assertIsNone(result)
         mock_request.assert_called_once_with(
-            method="GET",
             url="http://localhost:8000/api/v1/test/",
-            json=None,
             headers={},
             timeout=10
         )
 
-    @patch("qontact_tui.api.requests.request")
+    @patch("qontact_tui.api.requests.get")
     def test_request_network_error(self, mock_request):
         mock_request.side_effect = requests.ConnectionError()
 
@@ -102,13 +95,11 @@ class TestApi(unittest.TestCase):
             _request("GET", "/test/")
 
         mock_request.assert_called_once_with(
-            method="GET",
             url="http://localhost:8000/api/v1/test/",
-            json=None,
             headers={},
             timeout=10
         )
-
+        
     @patch("qontact_tui.api._request")
     def test_login_success(self, mock):
         mock.return_value = {"key": "abc123"}
