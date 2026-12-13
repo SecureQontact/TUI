@@ -1,12 +1,10 @@
 from unittest.mock import patch, Mock
 
 import pytest
-from dataclass_type_validator import TypeValidationError
 from typeguard import TypeCheckError
 from valid8 import ValidationError
 
 from qontact_tui.menu import Description, Key, Entry, Menu
-
 
 ############################### TEST DESCRIPTION ##############################
 def test_valide_description():
