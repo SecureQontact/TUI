@@ -5,6 +5,7 @@ from qontact_tui import api
 from qontact_tui.domain import (
     Hours,
     validate_registration,
+    validate_rejection_reason,
     EntityId,
     Motivation,
 )
@@ -177,10 +178,10 @@ class App:
     def __professor_menu(self) -> Menu:
         return (Menu.Builder(Description('Professor'))
                 .with_entry(
-            Entry.create('1', 'Received requests', on_selected=lambda: print('TODO: received requests')))
+            Entry.create('1', 'Received requests', on_selected=lambda: self.__my_requests()))
                 .with_entry(Entry.create('2', 'Approve', on_selected=lambda: self.__approve()))
-                .with_entry(Entry.create('3', 'Reject', on_selected=lambda: print('TODO: reject')))
-                .with_entry(Entry.create('4', 'Revoke', on_selected=lambda: print('TODO: revoke')))
+                .with_entry(Entry.create('3', 'Reject', on_selected=lambda: self.__reject()))
+                .with_entry(Entry.create('4', 'Revoke', on_selected=lambda: self.__revoke()))
                 .with_entry(Entry.create('0', 'Logout', is_exit=True))
                 .build())
 
@@ -241,3 +242,22 @@ class App:
             return
 
         print("Request approved.")
+
+    def __revoke(self) -> None:
+        try:
+            request_id = EntityId(int(input('Request ID: ').strip()))
+        except ValueError:
+            print('Invalid ID.')
+            return
+
+        try:
+            result = api.revoke_request(self.__key, request_id.value)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if result is None:
+            print('Request not revoked. Please, check the ID and the state of the request.')
+            return
+
+        print('Request revoked.')

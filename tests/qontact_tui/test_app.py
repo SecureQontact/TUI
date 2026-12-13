@@ -357,5 +357,49 @@ class TestApp(unittest.TestCase):
 
         mock_print.assert_called_once_with("Server not reachable. Please, try again later.")
 
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.revoke_request", return_value={"id": 7, "state": "REVOKED"})
+    @patch("builtins.input", side_effect=["7"])
+    def test_revoke_success(self, mock_input, mock_revoke, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke()
+
+        mock_revoke.assert_called_once_with("abc123", 7)
+        mock_print.assert_called_once_with("Request revoked.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.revoke_request")
+    @patch("builtins.input", side_effect=["abc"])
+    def test_revoke_invalid_id(self, mock_input, mock_revoke, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke()
+
+        mock_revoke.assert_not_called()
+        mock_print.assert_called_once_with("Invalid ID.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.revoke_request", return_value=None)
+    @patch("builtins.input", side_effect=["7"])
+    def test_revoke_refused(self, mock_input, mock_revoke, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke()
+
+        mock_print.assert_called_once_with(
+            "Request not revoked. Please, check the ID and the state of the request."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.revoke_request", side_effect=api.ApiUnavailable)
+    @patch("builtins.input", side_effect=["7"])
+    def test_revoke_server_down(self, mock_input, mock_revoke, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke()
+
+        mock_print.assert_called_once_with("Server not reachable. Please, try again later.")
+
 if __name__ == "__main__":
     unittest.main()
