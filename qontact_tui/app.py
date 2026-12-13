@@ -67,7 +67,12 @@ class App:
         self.__key = token
 
         #get usr by using token
-        user = api.current_user(self.__key)
+        try:
+            user = api.current_user(self.__key)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            self.__key = None
+            return
         if user is None:
             print('Login failed. Please, try again.')
             self.__key = None
