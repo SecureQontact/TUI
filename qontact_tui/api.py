@@ -26,14 +26,25 @@ def _request(
     if key:
         headers["Authorization"] = f"Token {key}"
 
+    url = f"{API_SERVER}{endpoint}"
+
     try:
-        response = requests.request(
-            method=method,
-            url=f"{API_SERVER}{endpoint}",
-            json=data,
-            headers=headers,
-            timeout=10
-        )
+        if method == "GET":
+            response = requests.get(
+                url=url,
+                headers=headers,
+                timeout=10
+            )
+        elif method == "POST":
+            response = requests.post(
+                url=url,
+                json=data,
+                headers=headers,
+                timeout=10
+            )
+        else:
+            raise ValueError("Unsupported HTTP method.")
+
     except requests.RequestException as error:
         raise ApiUnavailable() from error
 
