@@ -401,5 +401,60 @@ class TestApp(unittest.TestCase):
 
         mock_print.assert_called_once_with("Server not reachable. Please, try again later.")
 
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.reject_request", return_value={"id": 7, "state": "REJECTED"})
+    @patch("builtins.input", side_effect=["7", "Not my course topic"])
+    def test_reject_success(self, mock_input, mock_reject, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject()
+
+        mock_reject.assert_called_once_with("abc123", 7, "Not my course topic")
+        mock_print.assert_called_once_with("Request rejected.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.reject_request")
+    @patch("builtins.input", side_effect=["abc"])
+    def test_reject_invalid_id(self, mock_input, mock_reject, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject()
+
+        mock_reject.assert_not_called()
+        mock_print.assert_called_once_with("Invalid ID.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.reject_request")
+    @patch("builtins.input", side_effect=["7", "short"])
+    def test_reject_reason_too_short(self, mock_input, mock_reject, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject()
+
+        mock_reject.assert_not_called()
+        mock_print.assert_called_once_with("Invalid reason: 10 to 500 characters.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.reject_request", return_value=None)
+    @patch("builtins.input", side_effect=["7", "Not my course topic"])
+    def test_reject_refused(self, mock_input, mock_reject, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject()
+
+        mock_print.assert_called_once_with(
+            "Request not rejected. Please, check the ID and the state of the request."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.reject_request", side_effect=api.ApiUnavailable)
+    @patch("builtins.input", side_effect=["7", "Not my course topic"])
+    def test_reject_server_down(self, mock_input, mock_reject, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject()
+
+        mock_print.assert_called_once_with("Server not reachable. Please, try again later.")
+
 if __name__ == "__main__":
     unittest.main()

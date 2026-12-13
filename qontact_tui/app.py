@@ -261,3 +261,27 @@ class App:
             return
 
         print('Request revoked.')
+
+    def __reject(self) -> None:
+        try:
+            request_id = EntityId(int(input('Request ID: ').strip()))
+        except ValueError:
+            print('Invalid ID.')
+            return
+
+        reason = input('Reason: ').strip()
+        if not validate_rejection_reason(reason):
+            print('Invalid reason: 10 to 500 characters.')
+            return
+
+        try:
+            result = api.reject_request(self.__key, request_id.value, reason)
+        except api.ApiUnavailable:
+            print('Server not reachable. Please, try again later.')
+            return
+
+        if result is None:
+            print('Request not rejected. Please, check the ID and the state of the request.')
+            return
+
+        print('Request rejected.')
