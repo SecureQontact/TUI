@@ -665,5 +665,6 @@ class TestApp(unittest.TestCase):
             "Unable to start the call. Please, try again."
         )
 
+
 if __name__ == "__main__":
     unittest.main()

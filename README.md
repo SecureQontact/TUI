@@ -8,22 +8,22 @@ Qontact is a secure contact management application developed as part of the Secu
 
 This repository contains the Python-based Terminal User Interface (TUI), which communicates with the Django REST backend through HTTP requests.
 
-The application provides role-based access for Students, Professors and Administrators.
+The application provides role-based access for Students and Professors.
 
 ## Features
 
 ### Authentication
 - Login using username and password.
+- User registration.
 - Token-based authentication.
 - Automatic role detection after login.
+- Logout.
 
 ### Student
 - View the list of available professors.
 - View personal contact permission requests.
 - Submit a contact permission request.
 - Initiate a protected call when an active permission is available.
-- Display a call timer during the simulated call.
-- End the simulated call by pressing Q.
 
 ### Professor
 - View incoming permission requests.
@@ -31,34 +31,46 @@ The application provides role-based access for Students, Professors and Administ
 - Reject requests with a reason.
 - Revoke existing permissions.
 
-### Administrator
-- Revoke contact permissions.
-
 ## Project Structure
 
 ```text
 TUI/
 ├── qontact_tui/
 │   ├── __init__.py
-│   ├── api_client.py
-│   ├── main.py
-│   └── ui.py
+│   ├── __main__.py
+│   ├── api.py
+│   ├── app.py
+│   ├── domain.py
+│   ├── menu.py
+│   └── validation/
+│       ├── __init__.py
+│       └── dataclasses.py
 ├── tests/
 │   ├── __init__.py
-│   ├── test_api_client.py
-│   ├── test_main.py
-│   └── test_ui.py
+│   └── qontact_tui/
+│       ├── __init__.py
+│       ├── test_api.py
+│       ├── test_app.py
+│       ├── test_domain.py
+│       ├── test_main.py
+│       ├── test_menu.py
+│       └── validation/
+│           ├── __init__.py
+│           └── test_dataclasses.py
 ├── .github/
 │   └── workflows/
 │       └── main.yml
 ├── .gitignore
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 ## Technologies
 
 - Python 3.11
 - Requests
+- valid8
+- typeguard
 - Django REST Framework (backend API)
 - Pytest
 - Pytest-Cov
@@ -76,17 +88,19 @@ cd TUI
 Install the dependencies:
 
 ```bash
-pip install requests pytest pytest-cov
+pip install -r requirements.txt pytest-cov
 ```
 
 ## Backend Configuration
 
 The TUI requires the Django REST backend to be running.
 
-By default, the API client connects to:
+The API base URL can be configured through the `QONTACT_API_URL` environment variable.
+
+By default, the application uses:
 
 ```text
-http://127.0.0.1:8000
+http://localhost:8000/api/v1
 ```
 
 The backend must be available before starting the application.
@@ -96,7 +110,7 @@ The backend must be available before starting the application.
 Start the TUI from the repository root:
 
 ```bash
-python -m qontact_tui.main
+python -m qontact_tui
 ```
 
 ## Running Tests
@@ -117,9 +131,9 @@ pytest --cov=qontact_tui --cov-report=term-missing
 
 Latest verified automated test results:
 
-- **38 tests passed**
+- **129 tests passed**
 - **0 tests failed**
-- **91.04% total code coverage**
+- **99% total code coverage**
 
 The project uses GitHub Actions to automatically execute the test suite and enforce a minimum coverage threshold of 90%.
 
@@ -131,15 +145,15 @@ The GitHub Actions workflow is located at:
 .github/workflows/main.yml
 ```
 
-It automatically runs when changes are pushed to, or pull requests target, the `feature/tui-integration` branch.
+It automatically runs when changes are pushed to, or pull requests target, the `main` and `feature/tui-integration` branches.
 
 The workflow installs the required dependencies, executes the automated tests and checks that total code coverage is at least 90%.
 
 ## Limitations
 
-The protected call functionality is simulated by the backend. The TUI displays the call status and a timer; it does not implement real audio communication.
+The protected call is simulated by the backend: the TUI only asks the backend to start it and shows the result. It does not implement real audio communication.
 
-The administrator interface currently provides permission revocation but does not include a dedicated permission listing.
+The TUI shows only the first page (20 items) of each list returned by the backend.
 
 ## Contributors
 
