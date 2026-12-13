@@ -543,5 +543,226 @@ class TestApp(unittest.TestCase):
             "Unable to load received requests. Please, try again."
         )
 
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.approve_request",
+        return_value={"id": 7, "state": "APPROVED"}
+    )
+    @patch("builtins.input", side_effect=["7", "24"])
+    def test_approve_request_success(
+        self, mock_input, mock_approve, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve_request()
+
+        mock_approve.assert_called_once_with("abc123", 7, 24)
+        mock_print.assert_called_once_with(
+            "Request approved successfully."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.approve_request")
+    @patch("builtins.input", side_effect=["abc", "24"])
+    def test_approve_request_invalid_id(
+        self, mock_input, mock_approve, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve_request()
+
+        mock_approve.assert_not_called()
+        mock_print.assert_called_once_with(
+            "Invalid request ID or hours. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.approve_request",
+        side_effect=api.ApiUnavailable
+    )
+    @patch("builtins.input", side_effect=["7", "24"])
+    def test_approve_request_server_unavailable(
+        self, mock_input, mock_approve, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve_request()
+
+        mock_approve.assert_called_once_with("abc123", 7, 24)
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.approve_request", return_value=None)
+    @patch("builtins.input", side_effect=["7", "24"])
+    def test_approve_request_failed(
+        self, mock_input, mock_approve, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__approve_request()
+
+        mock_approve.assert_called_once_with("abc123", 7, 24)
+        mock_print.assert_called_once_with(
+            "Request approval failed. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.reject_request",
+        return_value={"id": 7, "state": "REJECTED"}
+    )
+    @patch(
+        "builtins.input",
+        side_effect=["7", "Insufficient information"]
+    )
+    def test_reject_request_success(
+        self, mock_input, mock_reject, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject_request()
+
+        mock_reject.assert_called_once_with(
+            "abc123", 7, "Insufficient information"
+        )
+        mock_print.assert_called_once_with(
+            "Request rejected successfully."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.reject_request",
+        return_value={"id": 7, "state": "REJECTED"}
+    )
+    @patch(
+        "builtins.input",
+        side_effect=["7", "Insufficient information"]
+    )
+    def test_reject_request_success(
+        self, mock_input, mock_reject, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject_request()
+
+        mock_reject.assert_called_once_with(
+            "abc123", 7, "Insufficient information"
+        )
+        mock_print.assert_called_once_with(
+            "Request rejected successfully."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.reject_request",
+        side_effect=api.ApiUnavailable
+    )
+    @patch(
+        "builtins.input",
+        side_effect=["7", "Insufficient information"]
+    )
+    def test_reject_request_server_unavailable(
+        self, mock_input, mock_reject, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject_request()
+
+        mock_reject.assert_called_once_with(
+            "abc123", 7, "Insufficient information"
+        )
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.reject_request", return_value=None)
+    @patch(
+        "builtins.input",
+        side_effect=["7", "Insufficient information"]
+    )
+    def test_reject_request_failed(
+        self, mock_input, mock_reject, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__reject_request()
+
+        mock_reject.assert_called_once_with(
+            "abc123", 7, "Insufficient information"
+        )
+        mock_print.assert_called_once_with(
+            "Request rejection failed. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.revoke_request",
+        return_value={"id": 7, "state": "REVOKED"}
+    )
+    @patch("builtins.input", return_value="7")
+    def test_revoke_request_success(
+        self, mock_input, mock_revoke, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke_request()
+
+        mock_revoke.assert_called_once_with("abc123", 7)
+        mock_print.assert_called_once_with(
+            "Request revoked successfully."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.revoke_request")
+    @patch("builtins.input", return_value="abc")
+    def test_revoke_request_invalid_id(
+        self, mock_input, mock_revoke, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke_request()
+
+        mock_revoke.assert_not_called()
+        mock_print.assert_called_once_with(
+            "Invalid request ID. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.revoke_request",
+        side_effect=api.ApiUnavailable
+    )
+    @patch("builtins.input", return_value="7")
+    def test_revoke_request_server_unavailable(
+        self, mock_input, mock_revoke, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke_request()
+
+        mock_revoke.assert_called_once_with("abc123", 7)
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.revoke_request", return_value=None)
+    @patch("builtins.input", return_value="7")
+    def test_revoke_request_failed(
+        self, mock_input, mock_revoke, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__revoke_request()
+
+        mock_revoke.assert_called_once_with("abc123", 7)
+        mock_print.assert_called_once_with(
+            "Request revocation failed. Please, try again."
+        )
+
 if __name__ == "__main__":
     unittest.main()
