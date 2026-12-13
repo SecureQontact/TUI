@@ -14,8 +14,10 @@ The application provides role-based access for Students, Professors and Administ
 
 ### Authentication
 - Login using username and password.
+- User registration.
 - Token-based authentication.
 - Automatic role detection after login.
+- Logout.
 
 ### Student
 - View the list of available professors.
@@ -40,11 +42,20 @@ The application provides role-based access for Students, Professors and Administ
 TUI/
 ├── qontact_tui/
 │   ├── __init__.py
+│   ├── api.py
 │   ├── api_client.py
+│   ├── app.py
+│   ├── domain.py
 │   ├── main.py
-│   └── ui.py
+│   ├── menu.py
+│   ├── ui.py
+│   └── validation/
 ├── tests/
-│   ├── __init__.py
+│   ├── qontact_tui/
+│   │   ├── test_api.py
+│   │   ├── test_app.py
+│   │   ├── test_domain.py
+│   │   └── test_menu.py
 │   ├── test_api_client.py
 │   ├── test_main.py
 │   └── test_ui.py
@@ -83,10 +94,12 @@ pip install requests pytest pytest-cov
 
 The TUI requires the Django REST backend to be running.
 
-By default, the API client connects to:
+The API base URL can be configured through the `QONTACT_API_URL` environment variable.
+
+By default, the application uses:
 
 ```text
-http://127.0.0.1:8000
+http://localhost:8000/api/v1
 ```
 
 The backend must be available before starting the application.
@@ -117,9 +130,9 @@ pytest --cov=qontact_tui --cov-report=term-missing
 
 Latest verified automated test results:
 
-- **38 tests passed**
+- **164 tests passed**
 - **0 tests failed**
-- **91.04% total code coverage**
+- **94.50% total code coverage**
 
 The project uses GitHub Actions to automatically execute the test suite and enforce a minimum coverage threshold of 90%.
 
