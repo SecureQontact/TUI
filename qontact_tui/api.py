@@ -155,6 +155,19 @@ def my_requests(key: str) -> Optional[list]:
     return result.get("results", [])
 
 
+def received_requests(key: str) -> Optional[list]:
+    result = _request(
+        "GET",
+        "/requests/",
+        key=key
+    )
+
+    if result is None:
+        return None
+
+    return result.get("results", [])
+
+
 def initiate_call(
     key: str,
     request_id: int
