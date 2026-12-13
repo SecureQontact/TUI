@@ -456,5 +456,192 @@ class TestApp(unittest.TestCase):
 
         mock_print.assert_called_once_with("Server not reachable. Please, try again later.")
 
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.create_request", return_value={"id": 1})
+    @patch("builtins.input", side_effect=[
+        "2",
+        "This is a sufficiently long motivation."
+    ])
+    def test_new_request_success(self, mock_input, mock_create, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__new_request()
+
+        mock_create.assert_called_once_with(
+            "abc123",
+            2,
+            "This is a sufficiently long motivation."
+        )
+        mock_print.assert_called_once_with(
+            "Request created successfully."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.create_request")
+    @patch("builtins.input", side_effect=["abc", "Valid motivation long enough."])
+    def test_new_request_invalid_id(self, mock_input, mock_create, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__new_request()
+
+        mock_create.assert_not_called()
+        mock_print.assert_called_once_with(
+            "Invalid professor ID or motivation. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.create_request",
+        side_effect=api.ApiUnavailable
+    )
+    @patch("builtins.input", side_effect=[
+        "2",
+        "This is a sufficiently long motivation."
+    ])
+    def test_new_request_server_unavailable(
+        self, mock_input, mock_create, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__new_request()
+
+        mock_create.assert_called_once()
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.create_request", return_value=None)
+    @patch("builtins.input", side_effect=[
+        "2",
+        "This is a sufficiently long motivation."
+    ])
+    def test_new_request_failed(self, mock_input, mock_create, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__new_request()
+
+        mock_create.assert_called_once()
+        mock_print.assert_called_once_with(
+            "Request creation failed. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.my_requests",
+        return_value=[{"id": 1, "motivation": "Study"}]
+    )
+    def test_my_requests_success(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__my_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_any_call("Your requests:")
+        mock_print.assert_any_call(
+            {"id": 1, "motivation": "Study"}
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.my_requests", return_value=[])
+    def test_my_requests_empty(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__my_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_called_once_with("You have no requests.")
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.my_requests",
+        side_effect=api.ApiUnavailable
+    )
+    def test_my_requests_server_unavailable(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__my_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.my_requests", return_value=None)
+    def test_my_requests_failed(self, mock_requests, mock_print):
+        self.app._App__key = "abc123"
+
+        self.app._App__my_requests()
+
+        mock_requests.assert_called_once_with("abc123")
+        mock_print.assert_called_once_with(
+            "Unable to load your requests. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.initiate_call",
+        return_value={"status": "call connected"}
+    )
+    @patch("builtins.input", return_value="8")
+    def test_start_call_success(
+        self, mock_input, mock_initiate, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__start_call()
+
+        mock_initiate.assert_called_once_with("abc123", 8)
+        mock_print.assert_called_once_with("Call started successfully.")
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.initiate_call")
+    @patch("builtins.input", return_value="abc")
+    def test_start_call_invalid_id(
+        self, mock_input, mock_initiate, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__start_call()
+
+        mock_initiate.assert_not_called()
+        mock_print.assert_called_once_with(
+            "Invalid request ID. Please, try again."
+        )
+
+    @patch("builtins.print")
+    @patch(
+        "qontact_tui.app.api.initiate_call",
+        side_effect=api.ApiUnavailable
+    )
+    @patch("builtins.input", return_value="8")
+    def test_start_call_server_unavailable(
+        self, mock_input, mock_initiate, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__start_call()
+
+        mock_initiate.assert_called_once_with("abc123", 8)
+        mock_print.assert_called_once_with(
+            "Server not reachable. Please, try again later."
+        )
+
+    @patch("builtins.print")
+    @patch("qontact_tui.app.api.initiate_call", return_value=None)
+    @patch("builtins.input", return_value="8")
+    def test_start_call_failed(
+        self, mock_input, mock_initiate, mock_print
+    ):
+        self.app._App__key = "abc123"
+
+        self.app._App__start_call()
+
+        mock_initiate.assert_called_once_with("abc123", 8)
+        mock_print.assert_called_once_with(
+            "Unable to start the call. Please, try again."
+        )
+
 if __name__ == "__main__":
     unittest.main()
