@@ -50,12 +50,16 @@ TUI/
 │   ├── menu.py
 │   ├── ui.py
 │   └── validation/
+│       ├── __init__.py
+│       └── dataclasses.py
 ├── tests/
 │   ├── qontact_tui/
+│   │   ├── __init__.py
 │   │   ├── test_api.py
 │   │   ├── test_app.py
 │   │   ├── test_domain.py
 │   │   └── test_menu.py
+│   ├── __init__.py
 │   ├── test_api_client.py
 │   ├── test_main.py
 │   └── test_ui.py
@@ -63,7 +67,8 @@ TUI/
 │   └── workflows/
 │       └── main.yml
 ├── .gitignore
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 ## Technologies
