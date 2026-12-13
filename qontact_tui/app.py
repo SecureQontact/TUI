@@ -141,7 +141,7 @@ class App:
         for request in requests_list:
             print(request)
 
-        def __received_requests(self) -> None:
+    def __received_requests(self) -> None:
         try:
             requests_list = api.received_requests(self.__key)
         except api.ApiUnavailable:
